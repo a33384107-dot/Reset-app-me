@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>RESET — Take Control</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#162238;--text:#edf4ff;--muted:#91a2bd;--blue:#55a8ff;--cyan:#58e0e6;--line:#263650;--good:#68d6a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142849 0,#080d18 52%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-size:25px;font-weight:850;letter-spacing:3px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;letter-spacing:1px}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 14px;cursor:pointer}button.primary{background:linear-gradient(120deg,#2378d5,#1a9bb1);border:0;font-weight:700}button:active{transform:scale(.98)}
+.hero,.card{background:linear-gradient(145deg,rgba(22,34,56,.96),rgba(13,22,38,.96));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 35px #0003}
+.hero{margin-bottom:15px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:26px;margin:7px 0}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.stat{background:#0b1424;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{display:block;font-size:22px;margin-top:4px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}nav button{white-space:nowrap;font-size:13px}nav button.active{background:#1d5485;border-color:#438bc5}
+section.page{display:none}section.page.active{display:block}.card{margin-bottom:13px}.card h2{font-size:17px;margin:0 0 12px}.field{display:grid;gap:6px;margin:10px 0;flex:1;min-width:120px}label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#091323;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #223149}.check:last-child{border:0}.check input{width:18px;height:18px;accent-color:var(--cyan)}
+.progress{height:9px;background:#263650;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0%}
+.goal{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #223149}.goal:last-child{border:0}.small{font-size:12px}.pill{font-size:11px;color:var(--cyan);border:1px solid #2c6675;padding:5px 9px;border-radius:99px}
+.day{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#0b1424;border:1px solid var(--line);margin:3px;font-size:12px}.day.done{background:#174b47;border-color:#327e72;color:#b9ffe5}
+.notice{padding:12px;border-radius:12px;background:#0b1424;color:var(--muted);font-size:13px;line-height:1.5}.hide-sensitive .sensitive{filter:blur(7px);user-select:none}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:23px}.wrap{padding:16px 12px 36px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">RE<span>SET</span></div><div class="tag">TAKE CONTROL • ONE DAY AT A TIME</div></div><button id="discreetBtn" aria-label="Toggle discreet mode">◉ Discreet</button></header>
+<div class="hero"><div class="eyebrow" id="todayLabel">YOUR DAILY RESET</div><h1>Small steps. Real progress.</h1><div class="muted">No guilt. No perfection. Just keep showing up.</div>
+<div class="grid"><div class="stat"><span class="muted small">Today's progress</span><b id="percent">0%</b><div class="progress"><i id="bar"></i></div></div><div class="stat"><span class="muted small">Current streak</span><b><span id="streak">0</span> days</b><span class="muted small">Based on daily check-ins</span></div></div>
+<div class="row between"><span class="pill" id="modePill">School mode</span><button class="primary" onclick="checkIn()">Complete today's check-in</button></div></div>
+<nav><button class="active" data-tab="home">Home</button><button data-tab="routine">Routine</button><button data-tab="prayers">Prayer reminders</button><button data-tab="habits">Habits</button><button data-tab="planner">Study planner</button><button data-tab="settings">Settings</button></nav>
+<section id="home" class="page active">
+<div class="card"><h2>Today's focus</h2><div id="homeGoals"></div><div class="notice">When you feel pulled into an unwanted habit, pause, put the phone down, change rooms, take a few slow breaths, or do a short activity you enjoy. A slip doesn't erase your progress.</div></div>
+<div class="card"><h2>Weekly progress</h2><div id="week"></div></div>
+</section>
+<section id="routine" class="page">
+<div class="card"><h2>School & holiday schedule</h2><div class="field"><label>Choose schedule</label><select id="mode"><option value="school">School days</option><option value="holiday">Holidays</option></select></div>
+<div class="row"><div class="field"><label>Night sleep</label><input type="time" id="sleep"></div><div class="field"><label>Fajr wake-up</label><input type="time" id="fajrWake"></div></div>
+<div class="row"><div class="field"><label>Rest again</label><input type="time" id="rest"></div><div class="field"><label>Final wake-up</label><input type="time" id="wake"></div></div>
+<button class="primary" onclick="saveRoutine()">Save schedule</button><p class="muted small">Your schedule is a guide, not a strict rule. Aim for enough total sleep and adjust it when needed.</p></div>
+</section>
+<section id="prayers" class="page">
+<div class="card"><h2>Prayer reminders</h2><p class="muted small">Enter your local prayer times. This page can show reminders while it is open; browser notifications depend on device and browser permissions.</p><div id="prayerFields"></div><button class="primary" onclick="savePrayers()">Save prayer times</button><button onclick="enableNotifications()">Enable browser notifications</button><div class="notice" id="notifyStatus">Notifications are optional. You can also use your phone's alarm app.</div></div>
+</section>
+<section id="habits" class="page">
+<div class="card"><h2>Daily habits</h2><div id="habitList"></div><div class="row"><div class="field"><label>Add a positive habit</label><input id="newHabit" placeholder="e.g. Read for 10 minutes"></div><button class="primary" onclick="addHabit()">Add</button></div></div>
+<div class="card"><h2>Quick reset</h2><p>Choose one small activity to redirect your attention.</p><div class="row"><button onclick="quickActivity()">Give me an activity</button><span id="activity" class="muted small"></span></div></div>
+</section>
+
+<section id="planner" class="page">
+<div class="card"><h2>Learning & paper-trading planner</h2>
+<p class="muted small">Use this for chart study, backtesting and paper trading only. It does not place trades or handle real money.</p>
+<div class="row"><div class="field"><label>Study / paper-trading start</label><input type="time" id="tradeStart" value="17:00"></div><div class="field"><label>Finish</label><input type="time" id="tradeEnd" value="17:30"></div></div>
+<div class="field"><label>Session focus</label><select id="tradeFocus"><option>Learn one trading concept</option><option>Review charts / backtest</option><option>Paper-trade practice</option><option>Write a trading journal</option></select></div>
+<div class="field"><label>Reminder label</label><input id="tradeLabel" maxlength="60" placeholder="e.g. Chart study"></div>
+<button class="primary" onclick="savePlanner()">Save learning plan</button>
+<div class="notice" id="plannerSaved">No learning plan saved yet.</div>
+</div>
+<div class="card"><h2>Daily reminder</h2><p class="muted small">A reminder can appear while this page is open and permission is granted. For dependable alarms when the browser is closed, use your Android Clock app.</p><button onclick="plannerReminder()">Test reminder</button></div>
+</section>
+
+<section id="settings" class="page">
+<div class="card"><h2>Privacy & settings</h2><div class="check"><input type="checkbox" id="discreet"><label for="discreet">Discreet mode (softens sensitive habit labels on screen)</label></div><div class="check"><input type="checkbox" id="remindersOn" checked><label for="remindersOn">Show reminders while this page is open</label></div><p class="notice">Your settings and check-ins are stored in this browser on this device. Clearing browser data or using another browser may remove them. This app does not send your data to a server. Prayer alarms and planner reminders may not fire if the browser is closed; use Android Clock alarms for reliable alerts.</p><button onclick="exportData()">Export my data</button> <button onclick="resetData()">Erase all app data</button></div>
+</section>
+<footer>RESET is a personal wellbeing tool, not a substitute for support from a trusted adult or qualified professional.</footer>
+</main>
+<script>
+const KEY='reset_app_v1';
+const defaults={mode:'school',routines:{school:{sleep:'22:30',fajrWake:'05:50',rest:'06:30',wake:'08:30'},holiday:{sleep:'23:00',fajrWake:'05:50',rest:'06:30',wake:'11:00'}},prayers:{Fajr:'05:50',Dhuhr:'13:00',Asr:'16:30',Maghrib:'18:10',Isha:'19:30'},habits:[{name:'Pray on time',sensitive:false},{name:'Keep phone away before sleep',sensitive:false},{name:'Do a useful activity when distracted',sensitive:false},{name:'Stay mindful of my personal goals',sensitive:true}],checks:{},doneDays:[],discreet:false,remindersOn:true,planner:{start:'17:00',end:'17:30',focus:'Learn one trading concept',label:'Chart study'}};
+let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.routines={...defaults.routines,...(data.routines||{})};data.prayers={...defaults.prayers,...(data.prayers||{})};data.habits=data.habits||defaults.habits;data.checks=data.checks||{};data.doneDays=data.doneDays||[]}catch(e){data=structuredClone(defaults)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const today=()=>new Date().toISOString().slice(0,10);
+document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');});
+
+function savePlanner(){
+ const start=tradeStart.value,end=tradeEnd.value;
+ if(!start||!end||start===end){alert('Choose a valid start and finish time.');return}
+ data.planner={start,end,focus:tradeFocus.value,label:tradeLabel.value.trim()||'Chart study'};
+ save();alert('Learning plan saved on this device.');
+}
+function plannerReminder(){
+ const pl=data.planner||defaults.planner;
+ if('Notification'in window && Notification.permission==='granted'){
+   new Notification('RESET learning reminder',{body:(pl.label||'Chart study')+' • '+pl.focus});
+ } else {
+   alert('Reminder: '+(pl.label||'Chart study')+' at '+pl.start+'. For a reliable alarm, set it in your Android Clock app too.');
+ }
+}
+
+function render(){document.body.classList.toggle('hide-sensitive',!!data.discreet);document.getElementById('discreet').checked=!!data.discreet;document.getElementById('discreetBtn').textContent=data.discreet?'◉ Discreet on':'◉ Discreet';document.getElementById('remindersOn').checked=data.remindersOn!==false;document.getElementById('mode').value=data.mode;
+const pl=data.planner||defaults.planner;tradeStart.value=pl.start;tradeEnd.value=pl.end;tradeFocus.value=pl.focus;tradeLabel.value=pl.label;
+plannerSaved.textContent='Saved: '+pl.label+' • '+pl.start+'–'+pl.end+' • '+pl.focus;document.getElementById('modePill').textContent=data.mode==='school'?'School mode':'Holiday mode';
+const r=data.routines[data.mode];['sleep','fajrWake','rest','wake'].forEach(k=>document.getElementById(k).value=r[k]);
+const done=data.checks[today()]||[];const pct=Math.round(done.length/Math.max(data.habits.length,1)*100);document.getElementById('percent').textContent=pct+'%';document.getElementById('bar').style.width=pct+'%';document.getElementById('homeGoals').innerHTML=data.habits.map((h,i)=>`<div class="goal"><span class="${h.sensitive?'sensitive':''}">${esc(h.name)}</span><input aria-label="Complete habit" type="checkbox" ${done.includes(i)?'checked':''} onchange="toggleHabit(${i},this.checked)"></div>`).join('');
+document.getElementById('habitList').innerHTML=data.habits.map((h,i)=>`<div class="goal"><span class="${h.sensitive?'sensitive':''}">${esc(h.name)}</span><button onclick="removeHabit(${i})">Remove</button></div>`).join('');
+document.getElementById('prayerFields').innerHTML=Object.entries(data.prayers).map(([n,t])=>`<div class="field"><label>${n}</label><input type="time" data-prayer="${n}" value="${t}"></div>`).join('');
+let streak=0;for(let d=new Date();data.doneDays.includes(d.toISOString().slice(0,10));d.setDate(d.getDate()-1))streak++;document.getElementById('streak').textContent=streak;
+let out='';for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toISOString().slice(0,10);out+=`<span class="day ${data.doneDays.includes(key)?'done':''}" title="${key}">${d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)}</span>`}document.getElementById('week').innerHTML=out;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveRoutine(){data.routines[data.mode]={sleep:sleep.value,fajrWake:fajrWake.value,rest:rest.value,wake:wake.value};save();alert('Schedule saved on this device.')}
+function savePrayers(){document.querySelectorAll('[data-prayer]').forEach(x=>data.prayers[x.dataset.prayer]=x.value);save();alert('Prayer times saved.')}
+function toggleHabit(i,on){let a=data.checks[today()]||[];data.checks[today()]=on?[...new Set([...a,i])]:a.filter(x=>x!==i);save()}
+function addHabit(){let v=newHabit.value.trim();if(!v)return;data.habits.push({name:v,sensitive:false});newHabit.value='';save()}
+function removeHabit(i){if(confirm('Remove this habit?')){data.habits.splice(i,1);data.checks={};save()}}
+function checkIn(){if(!data.doneDays.includes(today()))data.doneDays.push(today());save();alert('Check-in saved. Keep going, one day at a time.')}
+function quickActivity(){let a=['Walk around for five minutes','Drink a glass of water','Tidy one small area','Read a few pages','Stretch gently','Step outside for fresh air','Do a small task you have been putting off'];activity.textContent=a[Math.floor(Math.random()*a.length)]}
+function enableNotifications(){if(!('Notification'in window)){notifyStatus.textContent='This browser does not support notifications. Use your phone alarm instead.';return}Notification.requestPermission().then(p=>notifyStatus.textContent=p==='granted'?'Notifications permission granted. Keep this page open for in-app reminders.':'Permission not granted. You can use phone alarms instead.')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reset-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function resetData(){if(confirm('Erase all RESET app data stored in this browser? This cannot be undone.')){localStorage.removeItem(KEY);data=structuredClone(defaults);save();alert('App data erased.')}} 
+discreet.onchange=()=>{data.discreet=discreet.checked;save()};discreetBtn.onclick=()=>{data.discreet=!data.discreet;save()};remindersOn.onchange=()=>{data.remindersOn=remindersOn.checked;save()};mode.onchange=()=>{data.mode=mode.value;render()};
+render();
+</script></body></html>
